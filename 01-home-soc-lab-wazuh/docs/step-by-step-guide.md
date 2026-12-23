@@ -336,6 +336,28 @@ The service was observed running after it was started. The service can also be a
 
 **Important pending check:** a running Windows service alone does not prove it is configured with the correct manager address. Verify the manager address in the agent configuration file and then confirm the endpoint appears in the Wazuh dashboard. Common install locations include `C:\Program Files (x86)\ossec-agent\ossec.conf` and `C:\Program Files\ossec-agent\ossec.conf`. First confirm which folder exists on this machine; do not assume the path.
 
+### 13.1 Troubleshooting: Windows agent service stopped after host restart
+
+The following checks were performed in Administrator PowerShell:
+
+```powershell
+net session
+sc.exe qc WazuhSvc
+sc.exe queryex WazuhSvc
+Test-Path "C:\\Program Files (x86)\\ossec-agent\\ossec.conf"
+Select-String -Path "C:\\Program Files (x86)\\ossec-agent\\ossec.conf" -Pattern "<address>"
+```
+
+Findings:
+- `net session` returned `There are no entries in the list`, confirming the shell had Administrator privileges.
+- `sc.exe qc WazuhSvc` showed the service executable path, `AUTO_START`, and `LocalSystem` account.
+- `sc.exe queryex WazuhSvc` showed `STOPPED` with zero exit codes. This output alone did not identify the cause.
+- The agent configuration file existed, but its server address was `<address>0.0.0.0</address>`.
+- The address was corrected to `<address>192.168.56.101</address>`, the Kali VM's observed Host-only IP.
+- After the edit, `Start-Service Wazuh` followed by `Get-Service WazuhSvc` showed the service as `Running`.
+
+**Lesson:** a Windows agent needs the actual reachable address of its Wazuh Manager. In this isolated lab that is Kali's Host-only IP. If that IP changes, update the agent configuration accordingly. The service running is not proof that the agent has enrolled or is communicating; dashboard verification remains necessary.
+
 ## 14. Verify endpoint enrollment — pending
 
 In the Wazuh Dashboard, open the endpoint/agent management page (the exact menu label can vary by dashboard version) and look for the Windows host.
@@ -419,8 +441,9 @@ The `down` command stops and removes the Compose containers and network, but nor
 - [x] Dashboard opened locally
 - [x] VirtualBox Host-only networking configured
 - [x] Windows host reached Kali and tested required TCP ports
-- [x] Windows Wazuh agent installed and service started
-- [ ] Confirm Windows agent manager address
+- [x] Windows Wazuh agent installed
+- [x] Correct Windows agent manager address configured as `192.168.56.101`
+- [x] Windows Wazuh agent service confirmed Running after configuration correction
 - [ ] Confirm Windows endpoint is Active in Wazuh
 - [ ] Confirm Windows events are ingested
 - [ ] Perform and document first alert investigation
