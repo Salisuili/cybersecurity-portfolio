@@ -15,15 +15,16 @@ Kali is the Wazuh all-in-one host in this build.
 Observed VM allocation:
 - RAM: 4 GB
 - CPUs: 4
+- Host laptop RAM after upgrade: 12 GB
 - Virtual disk: 80 GB
 - Network adapter 1: NAT
 - Network adapter 2: Host-only
 
-**Resource warning:** Wazuh's all-in-one deployment recommends more memory than this VM has. The host laptop also has 8 GB RAM. The stack did start, but swap use and host freezes were observed. Avoid running another large VM at the same time. Consider upgrading host RAM before doing extended investigations.
+**Resource note:** Wazuh's all-in-one deployment recommends more memory than this VM has. The host laptop originally had 8 GB RAM, and resource pressure and a host freeze were observed during the earlier setup. The host has since been upgraded to 12 GB RAM. This provides more headroom, but the Kali VM still has 4 GB allocated, so monitor memory and swap during investigations. Avoid running another large VM at the same time.
 
 ### 1.2 Ubuntu Server VM — installed, not deployed
 
-An Ubuntu Server 24.04.5 VM was installed and prepared, but **Wazuh was not installed or run on it**. We chose Kali Linux with Docker Compose for the actual deployment because that setup was already working and avoided adding another active VM to a host with only 8 GB of RAM. Ubuntu was left powered off to conserve resources.
+An Ubuntu Server 24.04.5 VM was installed and prepared, but **Wazuh was not installed or run on it**. We chose Kali Linux with Docker Compose for the actual deployment because that setup was already working and avoided adding another active VM while the host had limited memory. Ubuntu was left powered off to conserve resources.
 
 **Possible future use:** Ubuntu Server can be considered as an alternative, dedicated host for the Wazuh stack if the lab is later rebuilt or migrated. That migration has not been performed or tested, so Ubuntu must not be described as the current Wazuh server. Do not run the Ubuntu VM alongside Kali on this machine while memory is limited.
 
@@ -173,7 +174,26 @@ The deployment should contain three main services:
 2. Wazuh Indexer — stores and indexes events and alerts.
 3. Wazuh Dashboard — web interface for searching and investigating data.
 
-In this lab, all three containers were observed in the Up state.
+In this lab, all three containers were observed in the `Up` state.
+
+### 8.1 Check running containers after starting or rebooting Kali
+
+Run:
+
+```bash
+sudo docker ps
+```
+
+Command breakdown:
+- `sudo` runs Docker with administrator privileges.
+- `docker` invokes the Docker command-line client.
+- `ps` lists containers that are currently running. Unlike `docker ps -a`, it does not list stopped containers.
+
+The output includes the container ID, image, startup command, creation time, current status, published ports, and container name. In the latest verification after the host RAM upgrade, the Wazuh Dashboard, Manager, and Indexer containers all showed `Up 2 minutes`.
+
+The `PORTS` column shows host-to-container port mappings. For example, `0.0.0.0:443->5601/tcp` means connections to port 443 on any IPv4 interface of the Kali VM are forwarded to port 5601 inside the Dashboard container. `0.0.0.0` is not a restriction to the Windows host-only interface; keep the VM network isolated and do not expose these services to the public internet. The `NAMES` column identifies each Compose-managed container.
+
+**Verification limit:** `docker ps` confirms that containers are running. It does not prove that the Windows agent has enrolled, that events are arriving, or that alert detection is working.
 
 If a container is not running, inspect its logs:
 
