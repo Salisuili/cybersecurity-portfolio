@@ -230,12 +230,14 @@ Check live container resource use:
 sudo docker stats --no-stream
 ```
 
+**How to interpret the memory report:** `total` is the RAM visible to Kali, `used` is memory currently in use, `free` is completely unused memory, `buff/cache` is memory used for buffers and cache, and `available` estimates how much memory can be made available to applications without swapping. The `Swap` row reports swap capacity and usage. Low `free` by itself is not necessarily a problem because Linux uses spare memory for caching; pay closer attention to `available`, swap trends, and whether the system becomes unresponsive.
+
 These commands help identify memory pressure:
 - `free -h` reports RAM and swap. Pay attention to **available**, not just the small **free** figure, because Linux uses spare RAM for cache.
 - `df -h` reports filesystem capacity and free space.
 - `docker stats` shows resource use by each container.
 
-The Indexer used roughly 1.1 GiB in one observation. The Kali VM also used swap. These are observations from this machine, not fixed Wazuh requirements or performance guarantees.
+The Indexer used roughly 1.1 GiB in an earlier observation. After the host RAM upgrade to 12 GB, a later Kali memory check reported 3.8 GiB total RAM, 2.8 GiB used, 109 MiB free, 1.2 GiB in buffers/cache, and 1.1 GiB available. Swap was 953 MiB total, with 283 MiB used. This indicates some swap is in use, but the `available` figure is a better indicator of memory currently available to applications than `free` alone. These are observations from this machine, not fixed Wazuh requirements or performance guarantees.
 
 ## 10. Open the Wazuh Dashboard
 
