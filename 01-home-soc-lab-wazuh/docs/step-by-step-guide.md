@@ -358,15 +358,13 @@ Findings:
 
 **Lesson:** a Windows agent needs the actual reachable address of its Wazuh Manager. In this isolated lab that is Kali's Host-only IP. If that IP changes, update the agent configuration accordingly. The service running is not proof that the agent has enrolled or is communicating; dashboard verification remains necessary.
 
-## 14. Verify endpoint enrollment — pending
+## 14. Verify endpoint enrollment
 
 In the Wazuh Dashboard, open the endpoint/agent management page (the exact menu label can vary by dashboard version) and look for the Windows host.
 
-Expected outcome:
-- The Windows endpoint appears in the list.
-- Its status becomes **Active**.
+**Verified in this lab:** the Windows 11 endpoint appeared in the Agents list with status **Active**. This confirms that the agent has connected to the Wazuh Manager. It does not, by itself, prove that the expected security events are being indexed or that alerts are being generated.
 
-If it does not appear, do not mark the integration as complete. Check:
+If an endpoint does not appear or is not Active, check:
 1. The manager address in the Windows agent configuration.
 2. Whether the Windows agent service is running.
 3. Agent logs on Windows.
@@ -444,7 +442,7 @@ The `down` command stops and removes the Compose containers and network, but nor
 - [x] Windows Wazuh agent installed
 - [x] Correct Windows agent manager address configured as `192.168.56.101`
 - [x] Windows Wazuh agent service confirmed Running after configuration correction
-- [ ] Confirm Windows endpoint is Active in Wazuh
+- [x] Confirm Windows endpoint is Active in Wazuh
 - [ ] Confirm Windows events are ingested
 - [ ] Perform and document first alert investigation
 
