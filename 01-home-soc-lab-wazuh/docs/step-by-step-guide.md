@@ -385,16 +385,21 @@ sudo docker-compose logs --tail=100 wazuh.manager
 
 We will add the exact configuration edits and log paths after inspecting the actual installation on this Windows machine, rather than guessing.
 
-## 15. Verify event ingestion — pending
+## 15. Verify event ingestion
 
 After the agent shows Active:
-1. Open the endpoint details in Wazuh.
-2. Confirm recent events are arriving.
-3. Generate a safe, controlled test event on the Windows host.
-4. Search for that event in the dashboard.
-5. Record the event time, rule/alert details, and what the event means.
+1. Open **Threat Hunting → Events** in the Wazuh Dashboard.
+2. Set a suitable time range and inspect recent events for the Windows agent.
+3. Record the event time, rule ID, description, and what the event means.
 
-Do not claim detection success until the event is visible in Wazuh and the evidence has been checked.
+**Verified in this lab:** Windows events from agent `SALIS` appeared in Threat Hunting → Events for the selected Dec 22–23, 2026 time range. Examples observed included:
+- `Software protection service scheduled successfully` (rule ID `60642`, displayed level `3`).
+- CIS Microsoft Windows 11 Enterprise Benchmark SCA summary: score below 30% (score `26`), rule ID `19005`, displayed level `9`.
+- Individual CIS benchmark configuration findings, including Windows Update and preview-build settings (for example, rule IDs `19007`, `19008`, and `19009`).
+
+These observations confirm that Windows telemetry is reaching Wazuh and that SCA results are being presented. The SCA score and failed configuration checks are hardening/compliance findings; they do not, by themselves, indicate that the endpoint is compromised. Rule levels are Wazuh alert severity levels, not a direct measure of compromise.
+
+**Still pending:** generate a safe, controlled test event on Windows, locate it in Wazuh, and investigate its details. Do not claim a specific attack was detected until the corresponding event and alert evidence have been examined.
 
 ## 16. Useful operating commands
 
@@ -443,7 +448,8 @@ The `down` command stops and removes the Compose containers and network, but nor
 - [x] Correct Windows agent manager address configured as `192.168.56.101`
 - [x] Windows Wazuh agent service confirmed Running after configuration correction
 - [x] Confirm Windows endpoint is Active in Wazuh
-- [ ] Confirm Windows events are ingested
+- [x] Confirm Windows events are ingested in Threat Hunting
+- [ ] Generate and investigate a controlled Windows test event
 - [ ] Perform and document first alert investigation
 
 ## 18. References
